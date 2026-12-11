@@ -240,7 +240,7 @@
 
 <script>
   const OWNER_ID = "7365967040"; 
-
+const API_URL = 'https://frog-game-hypu.onrender.com';
   const tg = window.Telegram.WebApp;
   tg.expand();
   const user = tg.initDataUnsafe?.user;
@@ -252,7 +252,7 @@
     document.getElementById('user-name').textContent = user.first_name || 'Игрок';
     document.getElementById('my-id-text').textContent = myId;
     
-    if (true) {
+     if (myId === OWNER_ID) {
         document.getElementById('admin-tab-btn').style.display = 'block';
     }
   } else {
