@@ -1,0 +1,60 @@
+const express = require('express');
+const cors = require('cors');
+const initSqlJs = require('sql.js');
+const fs = require('fs');
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+let db;
+
+initSqlJs().then(SQL => {
+  if (fs.existsSync('./game.db')) {
+    const filebuffer = fs.readFileSync('./game.db');
+    db = new SQL.Database(filebuffer);
+  } else {
+    db = new SQL.Database();
+    db.run('CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, balance INTEGER DEFAULT 0)');
+  }
+});
+
+function saveDb() {
+  const data = db.export();
+  const buffer = Buffer.from(data);
+  fs.writeFileSync('./game.db', buffer);
+}
+
+app.get('/api/balance/:id', (req, res) => {
+  if (!db) return res.json({ balance: 0 });
+  const stmt = db.prepare('SELECT balance FROM users WHERE id = ?');
+  stmt.bind([req.params.id]);
+  if (stmt.step()) {
+    const row = stmt.getAsObject();
+    res.json({ balance: row.balance });
+  } else {
+    db.run('INSERT INTO users (id, balance) VALUES (?, 0)', [req.params.id]);
+    saveDb();
+    res.json({ balance: 0 });
+  }
+  stmt.free();
+});
+
+app.post('/api/update', (req, res) => {
+  const { targetId, amount } = req.body;
+  if (!db) return res.status(500).json({ error: 'DB not ready' });
+  const stmt = db.prepare('SELECT balance FROM users WHERE id = ?');
+  stmt.bind([targetId]);
+  let newBalance = amount;
+  if (stmt.step()) {
+    newBalance = stmt.getAsObject().balance + amount;
+  } else {
+    db.run('INSERT INTO users (id, balance) VALUES (?, ?)', [targetId, amount]);
+  }
+  stmt.free();
+  db.run('UPDATE users SET balance = ? WHERE id = ?', [newBalance, targetId]);
+  saveDb();
+  res.json({ success: true, newBalance });
+});
+
+app.listen(process.env.PORT || 3000, () => console.log('Сервер запущен'));
