@@ -47,6 +47,19 @@
   .case-5 { background: linear-gradient(135deg, #e74c3c, #c0392b); }
   .case-6 { background: linear-gradient(135deg, #1abc9c, #16a085); }
 
+  /* Анимация рулетки */
+  .roulette-window { width: 100%; height: 100px; background: var(--card); border-radius: 12px; overflow: hidden; position: relative; border: 2px solid #333; display: flex; align-items: center; margin-bottom: 20px; }
+  .roulette-window::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: red; z-index: 10; transform: translateX(-50%); box-shadow: 0 0 10px red; }
+  .roulette-track { display: flex; gap: 10px; padding: 0 10px; transition: none; }
+  .roulette-item { min-width: 80px; height: 80px; background: #2c2c2e; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid #444; position: relative; }
+  .roulette-item .icon { font-size: 30px; }
+  .roulette-item .name { font-size: 10px; color: #aaa; margin-top: 5px; }
+  .roulette-item.rare { border-color: #f1c40f; box-shadow: 0 0 10px rgba(241, 196, 15, 0.3); }
+  .roulette-item.epic { border-color: #007aff; box-shadow: 0 0 10px rgba(0, 122, 255, 0.3); }
+  .roulette-item.legend { border-color: #ff3b30; box-shadow: 0 0 15px rgba(255, 59, 48, 0.8); animation: pulse 1s infinite alternate; }
+  @keyframes pulse { from { box-shadow: 0 0 10px rgba(255, 59, 48, 0.5); } to { box-shadow: 0 0 25px rgba(255, 59, 48, 1); } }
+
+  /* Плинко, Апгрейд, Лягушки, Инвентарь, Перевод, Админка (стили) */
   .plinko-board { background: #121220; border-radius: 12px; padding: 10px; margin-bottom: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 280px; overflow: hidden; position: relative; }
   .plinko-pegs { display: flex; gap: 15px; justify-content: center; }
   .peg { width: 6px; height: 6px; background: #fff; border-radius: 50%; }
@@ -120,6 +133,11 @@
 
 <div class="content active" id="tab-cases">
   <div class="cases-grid" id="cases-grid"></div>
+  <!-- Окно рулетки, скрытое по умолчанию -->
+  <div class="roulette-window" id="roulette-window" style="display:none;">
+    <div class="roulette-track" id="roulette-track"></div>
+  </div>
+  <div class="log" id="case-log"></div>
 </div>
 
 <div class="content" id="tab-upgrade">
@@ -157,7 +175,7 @@
 
   <button class="action-btn" id="wheel-btn" onclick="playWheel()">Поставить ставку</button>
   <div class="log" id="wheel-log"></div>
-</div> <div class="content" id="tab-plinko">
+</div><div class="content" id="tab-plinko">
   <div class="plinko-board" id="plinko-board"></div>
   <p style="text-align:center; color:#888; font-size:12px; margin-bottom:10px;">Ставка от 100 до 10000 звёзд</p>
   <input type="number" id="plinko-bet" class="bet-input" placeholder="Ставка от 100 до 10000" value="100">
@@ -402,11 +420,17 @@
     isPlaying = true;
     balance -= currentCase.price;
     updateBalanceUI();
-    fetch(`${API_URL}/api/update`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targetId: myId, amount: -currentCase.price })
-    });
     
+    // Показываем рулетку и скрываем сетку
+    document.getElementById('cases-grid').style.display = 'none';
+    document.getElementById('roulette-window').style.display = 'flex';
+    document.getElementById('case-log').textContent = 'Крутим...';
+
+    const track = document.getElementById('roulette-track');
+    track.innerHTML = '';
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0)';
+
     let winItem = nftItems[0];
     const rand = Math.random() * 100;
     let cumulative = 0;
@@ -424,7 +448,29 @@
       if (rand <= cumulative) { winItem = item; break; }
     }
 
+    // Генерируем 50 предметов для анимации, выигрышный ставим на 40-е место
+    for (let i = 0; i < 50; i++) {
+      let displayItem = i === 40 ? winItem : nftItems[Math.floor(Math.random() * nftItems.length)];
+      const div = document.createElement('div');
+      div.className = `roulette-item ${displayItem.price >= 20000 ? 'legend' : displayItem.price >= 2000 ? 'epic' : displayItem.price >= 500 ? 'rare' : ''}`;
+      div.innerHTML = `<div class="icon">${displayItem.icon}</div><div class="name">${displayItem.name}</div>`;
+      track.appendChild(div);
+    }
+
+    fetch(`${API_URL}/api/update`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: myId, amount: -currentCase.price })
+    });
+
     setTimeout(() => {
+      const itemWidth = 90;
+      const centerOffset = (track.parentElement.offsetWidth / 2) - 40;
+      const targetPosition = -(40 * itemWidth) + centerOffset;
+      
+      track.style.transition = 'transform 4s cubic-bezier(0.15, 0.85, 0.15, 1)';
+      track.style.transform = `translateX(${targetPosition}px)`;
+
+      setTimeout(() => {
         balance += winItem.price;
         updateBalanceUI();
         fetch(`${API_URL}/api/update`, {
@@ -434,9 +480,17 @@
         
         inventory.push(winItem);
         updateInventoryUI();
-        alert(`Выпало: ${winItem.icon} ${winItem.name} (${winItem.price} ⭐)!`);
+        document.getElementById('case-log').innerHTML = `🎉 Выпало: <b>${winItem.icon} ${winItem.name}</b> (${winItem.price} ⭐)!`;
+        
+        // Возвращаем сетку и скрываем рулетку через 3 секунды
+        setTimeout(() => {
+          document.getElementById('cases-grid').style.display = 'grid';
+          document.getElementById('roulette-window').style.display = 'none';
+        }, 3000);
+        
         isPlaying = false;
-    }, 1000);
+      }, 4000);
+    }, 50);
   }
 
   function updateChance(value) {
