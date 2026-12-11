@@ -59,7 +59,6 @@
   .roulette-item.legend { border-color: #ff3b30; box-shadow: 0 0 15px rgba(255, 59, 48, 0.8); animation: pulse 1s infinite alternate; }
   @keyframes pulse { from { box-shadow: 0 0 10px rgba(255, 59, 48, 0.5); } to { box-shadow: 0 0 25px rgba(255, 59, 48, 1); } }
 
-  /* Плинко, Апгрейд, Лягушки, Инвентарь, Перевод, Админка (стили) */
   .plinko-board { background: #121220; border-radius: 12px; padding: 10px; margin-bottom: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 280px; overflow: hidden; position: relative; }
   .plinko-pegs { display: flex; gap: 15px; justify-content: center; }
   .peg { width: 6px; height: 6px; background: #fff; border-radius: 50%; }
@@ -133,7 +132,6 @@
 
 <div class="content active" id="tab-cases">
   <div class="cases-grid" id="cases-grid"></div>
-  <!-- Окно рулетки, скрытое по умолчанию -->
   <div class="roulette-window" id="roulette-window" style="display:none;">
     <div class="roulette-track" id="roulette-track"></div>
   </div>
@@ -175,7 +173,7 @@
 
   <button class="action-btn" id="wheel-btn" onclick="playWheel()">Поставить ставку</button>
   <div class="log" id="wheel-log"></div>
-</div><div class="content" id="tab-plinko">
+</div> <div class="content" id="tab-plinko">
   <div class="plinko-board" id="plinko-board"></div>
   <p style="text-align:center; color:#888; font-size:12px; margin-bottom:10px;">Ставка от 100 до 10000 звёзд</p>
   <input type="number" id="plinko-bet" class="bet-input" placeholder="Ставка от 100 до 10000" value="100">
@@ -382,23 +380,11 @@
   }
 
   const caseItems = [
-    { name: 'Пробный', icon: '🍦', price: 100, color: '#444' },
-    { name: 'Факел', icon: '🔥', price: 200, color: '#8e44ad' },
-    { name: 'Ценитель', icon: '💎', price: 350, color: '#3498db' },
-    { name: 'Охотник', icon: '🚬', price: 500, color: '#8e44ad' },
-    { name: 'Счастливчик', icon: '🏮', price: 1000, color: '#9b59b6' },
-    { name: 'Богач', icon: '💍', price: 1500, color: '#9b59b6' },
-    { name: 'Инвестор', icon: '🦉', price: 2500, color: '#9b59b6' },
-    { name: 'Кепка', icon: '🧢', price: 5000, color: '#c0392b' }
-  ];
-
-  const nftItems = [
-    { name: 'Книга', icon: '📖', chance: 40, color: '#888', price: 50 },
-    { name: 'Сердечко', icon: '❤️', chance: 25, color: '#e74c3c', price: 150 },
-    { name: 'Торт', icon: '🍰', chance: 15, color: '#f1c40f', price: 500 },
-    { name: 'Кольцо', icon: '💍', chance: 10, color: '#f39c12', price: 2000 },
-    { name: 'Сига', icon: '🚬', chance: 5, color: '#8e44ad', price: 5000 },
-    { name: 'Пепе', icon: '🐸', chance: 0.001, color: '#2ecc71', price: 20000 }
+    { name: 'Пробный', icon: '🍦', price: 100 },
+    { name: 'Факел', icon: '🔥', price: 200 },
+    { name: 'Ценитель', icon: '💎', price: 500 },
+    { name: 'Охотник', icon: '🚬', price: 2500 },
+    { name: 'Кепка', icon: '🧢', price: 5000 }
   ];
 
   function initCases() {
@@ -421,7 +407,6 @@
     balance -= currentCase.price;
     updateBalanceUI();
     
-    // Показываем рулетку и скрываем сетку
     document.getElementById('cases-grid').style.display = 'none';
     document.getElementById('roulette-window').style.display = 'flex';
     document.getElementById('case-log').textContent = 'Крутим...';
@@ -431,28 +416,64 @@
     track.style.transition = 'none';
     track.style.transform = 'translateX(0)';
 
-    let winItem = nftItems[0];
+    let pool = [];
+    if (index === 0) { // 100
+        pool = [
+            { name: 'Сердце', icon: '❤️', price: 15, chance: 40, color: '#e74c3c' },
+            { name: '50', icon: '⭐', price: 50, chance: 30, color: '#f1c40f' },
+            { name: '100', icon: '⭐', price: 100, chance: 20, color: '#f1c40f' },
+            { name: '200', icon: '⭐', price: 200, chance: 9, color: '#f1c40f' },
+            { name: '250', icon: '⭐', price: 250, chance: 1, color: '#f1c40f' }
+        ];
+    } else if (index === 1) { // 200
+        pool = [
+            { name: '1', icon: '⭐', price: 1, chance: 40, color: '#888' },
+            { name: '100', icon: '⭐', price: 100, chance: 30, color: '#f1c40f' },
+            { name: '200', icon: '⭐', price: 200, chance: 20, color: '#f1c40f' },
+            { name: '400', icon: '⭐', price: 400, chance: 10, color: '#f1c40f' }
+        ];
+    } else if (index === 2) { // 500
+        pool = [
+            { name: '1', icon: '⭐', price: 1, chance: 40, color: '#888' },
+            { name: '500', icon: '⭐', price: 500, chance: 30, color: '#f1c40f' },
+            { name: '1000', icon: '⭐', price: 1000, chance: 20, color: '#f1c40f' },
+            { name: '2000', icon: '⭐', price: 2000, chance: 10, color: '#f1c40f' }
+        ];
+    } else if (index === 3) { // 2500
+        pool = [
+            { name: '100', icon: '⭐', price: 100, chance: 40, color: '#888' },
+            { name: '1000', icon: '⭐', price: 1000, chance: 30, color: '#f1c40f' },
+            { name: '2500', icon: '⭐', price: 2500, chance: 15, color: '#f1c40f' },
+            { name: '5000', icon: '⭐', price: 5000, chance: 10, color: '#f1c40f' },
+            { name: 'Сига', icon: '🚬', price: 5000, chance: 4.999, color: '#8e44ad' },
+            { name: 'Пепе', icon: '🐸', price: 20000, chance: 0.001, color: '#2ecc71' }
+        ];
+    } else if (index === 4) { // 5000
+        pool = [
+            { name: '1', icon: '⭐', price: 1, chance: 40, color: '#888' },
+            { name: '10000', icon: '⭐', price: 10000, chance: 30, color: '#f1c40f' },
+            { name: 'Собака', icon: '🐶', price: 15000, chance: 29.999, color: '#e74c3c' },
+            { name: 'Пепе', icon: '🐸', price: 20000, chance: 0.001, color: '#2ecc71' }
+        ];
+    }
+
+    let winItem = pool[0];
     const rand = Math.random() * 100;
     let cumulative = 0;
-    let bonus = index * 2; 
-    
-    for (let item of nftItems) {
-      let chance = item.chance;
-      if (item.name === 'Пепе') {
-          chance = (index === 7) ? 0.1 : 0; 
-      } else {
-          if (item.price > 500) chance += bonus;
-          if (item.price <= 50) chance -= bonus;
-      }
-      cumulative += chance;
+    for (let item of pool) {
+      cumulative += item.chance;
       if (rand <= cumulative) { winItem = item; break; }
     }
 
-    // Генерируем 50 предметов для анимации, выигрышный ставим на 40-е место
     for (let i = 0; i < 50; i++) {
-      let displayItem = i === 40 ? winItem : nftItems[Math.floor(Math.random() * nftItems.length)];
+      let displayItem = i === 40 ? winItem : pool[Math.floor(Math.random() * pool.length)];
       const div = document.createElement('div');
-      div.className = `roulette-item ${displayItem.price >= 20000 ? 'legend' : displayItem.price >= 2000 ? 'epic' : displayItem.price >= 500 ? 'rare' : ''}`;
+      let rarity = '';
+      if (displayItem.name === 'Пепе') rarity = 'legend';
+      else if (displayItem.price >= 5000) rarity = 'epic';
+      else if (displayItem.price >= 500) rarity = 'rare';
+      
+      div.className = `roulette-item ${rarity}`;
       div.innerHTML = `<div class="icon">${displayItem.icon}</div><div class="name">${displayItem.name}</div>`;
       track.appendChild(div);
     }
@@ -482,7 +503,6 @@
         updateInventoryUI();
         document.getElementById('case-log').innerHTML = `🎉 Выпало: <b>${winItem.icon} ${winItem.name}</b> (${winItem.price} ⭐)!`;
         
-        // Возвращаем сетку и скрываем рулетку через 3 секунды
         setTimeout(() => {
           document.getElementById('cases-grid').style.display = 'grid';
           document.getElementById('roulette-window').style.display = 'none';
