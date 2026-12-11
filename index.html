@@ -8,7 +8,6 @@
 <style>
   :root { --bg: #000; --card: #1c1c1e; --text: #fff; --accent: #007aff; --success: #34c759; --danger: #ff3b30; --admin: #ffd700; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
-  
   body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
   
   /* Шапка */
@@ -19,7 +18,7 @@
   .balance { background: var(--card); padding: 8px 16px; border-radius: 20px; font-weight: bold; display: flex; align-items: center; gap: 5px; font-size: 14px; }
   .balance span { color: #f1c40f; }
 
-  /* Навигация */
+  /* Навигация (вкладки) */
   .nav-tabs { display: flex; overflow-x: auto; padding: 0 15px; gap: 10px; border-bottom: 1px solid #222; }
   .nav-tabs::-webkit-scrollbar { display: none; }
   .tab-btn { background: none; border: none; color: #888; padding: 10px 5px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; }
@@ -38,21 +37,20 @@
   .action-btn.admin-btn { background: var(--admin); color: #000; }
   .log { text-align: center; font-size: 13px; color: #aaa; margin-top: 15px; min-height: 20px; }
 
-  /* Инвентарь */
-  .inventory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .inv-item { background: var(--card); border-radius: 12px; padding: 15px; text-align: center; border: 1px solid #333; }
-  .inv-icon { font-size: 30px; margin-bottom: 5px; color: #f1c40f; }
-  .inv-name { font-size: 12px; color: #aaa; }
-  .inventory-empty { background: var(--card); padding: 20px; border-radius: 12px; text-align: center; color: #888; font-size: 14px; grid-column: 1 / -1; }
-
-  /* Три яйца */
-  .eggs-wrap { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
-  .egg { width: 90px; height: 120px; background: radial-gradient(circle at 30% 30%, #444, #111); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px solid #333; transition: all 0.3s; }
-  .egg .frog { font-size: 30px; opacity: 0; transition: opacity 0.3s; }
-  .egg.selected { border-color: var(--accent); transform: scale(1.05); }
-  .egg.opened { background: var(--success); border-color: #27ae60; }
-  .egg.lost { background: var(--danger); border-color: #c0392b; opacity: 0.5; }
-  .egg.opened .frog, .egg.lost .frog { opacity: 1; }
+  /* Кейсы (сетка) */
+  .cases-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .case-card { background: var(--card); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; border: 2px solid transparent; }
+  .case-card:active { transform: scale(0.95); }
+  .case-card .icon { font-size: 40px; margin-bottom: 10px; }
+  .case-card .name { font-size: 14px; font-weight: bold; margin-bottom: 5px; color: #fff; }
+  .case-card .price { font-size: 14px; color: #f1c40f; font-weight: bold; }
+  
+  .case-1 { background: linear-gradient(135deg, #444, #222); }
+  .case-2 { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+  .case-3 { background: linear-gradient(135deg, #3498db, #2980b9); }
+  .case-4 { background: linear-gradient(135deg, #e67e22, #d35400); }
+  .case-5 { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .case-6 { background: linear-gradient(135deg, #1abc9c, #16a085); }
 
   /* Плинко */
   .plinko-board { background: #121220; border-radius: 12px; padding: 10px; margin-bottom: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 280px; overflow: hidden; position: relative; }
@@ -64,10 +62,9 @@
   .m-green { background: #2ecc71; }
   .m-orange { background: #e67e22; }
   .m-red { background: #e74c3c; }
-  .m-jackpot { background: linear-gradient(45deg, #ff3b30, #f1c40f); color: #fff; font-size: 8px; }
   .falling-ball { width: 15px; height: 15px; background: #fff; border-radius: 50%; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); transition: top 0.4s linear, left 0.4s linear; z-index: 10; }
 
-  /* Колесо */
+  /* Апгрейд (Колесо) */
   .wheel-container { display: flex; flex-direction: column; align-items: center; margin: 20px 0; position: relative; }
   .wheel-circle { width: 220px; height: 220px; border-radius: 50%; background: conic-gradient(var(--accent) 0deg, var(--accent) 0deg, #333 0deg); display: flex; justify-content: center; align-items: center; position: relative; border: 4px solid #222; transition: transform 3s cubic-bezier(0.1, 0.7, 0.1, 1); }
   .wheel-inner { width: 160px; height: 160px; background: var(--bg); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2; }
@@ -81,26 +78,31 @@
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--accent); cursor: pointer; margin-top: -8px; }
   input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; background: #333; border-radius: 2px; }
 
-  /* Кейсы */
-  .case-selector { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; margin-bottom: 20px; scrollbar-width: none; }
-  .case-selector::-webkit-scrollbar { display: none; }
-  .case-btn { min-width: 100px; background: var(--card); border: 2px solid #333; border-radius: 12px; padding: 15px 10px; text-align: center; cursor: pointer; transition: all 0.2s; flex-shrink: 0; }
-  .case-btn.active { border-color: var(--accent); background: #1a2633; }
-  .case-btn .price { font-size: 14px; font-weight: bold; color: #f1c40f; }
-  
-  .roulette-window { width: 100%; height: 120px; background: var(--card); border-radius: 12px; overflow: hidden; position: relative; border: 2px solid #333; display: flex; align-items: center; margin-bottom: 20px; }
-  .roulette-window::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: red; z-index: 10; transform: translateX(-50%); box-shadow: 0 0 10px red; }
-  .roulette-track { display: flex; gap: 10px; padding: 0 10px; transition: none; }
-  .roulette-item { min-width: 100px; height: 100px; background: #2c2c2e; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid #444; position: relative; }
-  .roulette-item .icon { font-size: 36px; color: #f1c40f; }
-  .roulette-item .name { font-size: 12px; color: #fff; margin-top: 5px; font-weight: bold; }
-  .roulette-item.rare { border-color: #f1c40f; box-shadow: 0 0 10px rgba(241, 196, 15, 0.3); }
-  .roulette-item.epic { border-color: #007aff; box-shadow: 0 0 10px rgba(0, 122, 255, 0.3); }
-  .roulette-item.legend { border-color: #ff3b30; box-shadow: 0 0 15px rgba(255, 59, 48, 0.8); animation: pulse 1s infinite alternate; }
-  
-  @keyframes pulse { from { box-shadow: 0 0 10px rgba(255, 59, 48, 0.5); } to { box-shadow: 0 0 25px rgba(255, 59, 48, 1); } }
+  .upgrade-inputs { display: flex; gap: 10px; margin-bottom: 15px; }
+  .upgrade-input-box { flex: 1; background: var(--card); border: 2px dashed #444; border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; position: relative; }
+  .upgrade-input-box .plus { font-size: 20px; color: #888; margin-bottom: 5px; }
+  .upgrade-input-box .label { font-size: 12px; color: #888; }
+  .upgrade-input-box input { width: 100%; background: none; border: none; color: #fff; font-size: 18px; font-weight: bold; text-align: center; outline: none; margin-top: 5px; }
 
-  /* Блоки ID и вывода */
+  /* Лягушки */
+  .eggs-wrap { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+  .egg { width: 90px; height: 120px; background: radial-gradient(circle at 30% 30%, #444, #111); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px solid #333; transition: all 0.3s; position: relative; }
+  .egg .frog { font-size: 30px; opacity: 0; transition: opacity 0.3s; position: absolute; }
+  .egg .frog-face { font-size: 40px; opacity: 1; position: absolute; }
+  .egg.selected { border-color: var(--accent); transform: scale(1.05); }
+  .egg.opened { background: var(--success); border-color: #27ae60; }
+  .egg.lost { background: var(--danger); border-color: #c0392b; opacity: 0.5; }
+  .egg.opened .frog { opacity: 1; }
+  .egg.opened .frog-face { opacity: 0; }
+
+  /* Инвентарь */
+  .inventory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .inv-item { background: var(--card); border-radius: 12px; padding: 15px; text-align: center; border: 1px solid #333; }
+  .inv-icon { font-size: 30px; margin-bottom: 5px; }
+  .inv-name { font-size: 12px; color: #aaa; }
+  .inventory-empty { background: var(--card); padding: 20px; border-radius: 12px; text-align: center; color: #888; font-size: 14px; grid-column: 1 / -1; }
+
+  /* Блоки ID */
   .my-id-box { text-align: center; margin-bottom: 20px; background: #111; padding: 15px; border-radius: 12px; border: 1px solid #333; }
   .my-id-box .label { font-size: 12px; color: #888; }
   .my-id-box .val { font-size: 24px; font-weight: bold; color: var(--accent); user-select: all; margin-top: 5px; }
@@ -119,93 +121,22 @@
 
 <!-- Вкладки -->
 <div class="nav-tabs" id="nav-tabs">
-  <button class="tab-btn active" onclick="switchTab('eggs', this)">Три яйца</button>
+  <button class="tab-btn active" onclick="switchTab('cases', this)">Кейсы</button>
+  <button class="tab-btn" onclick="switchTab('upgrade', this)">Апгрейд</button>
   <button class="tab-btn" onclick="switchTab('plinko', this)">Плинко</button>
-  <button class="tab-btn" onclick="switchTab('wheel', this)">Колесо</button>
-  <button class="tab-btn" onclick="switchTab('cases', this)">Кейсы</button>
-  <button class="tab-btn" onclick="switchTab('transfer', this)">Перевод</button>
-  <button class="tab-btn" onclick="switchTab('withdraw', this)">Вывод</button>
-  <button class="tab-btn admin-tab" id="admin-tab-btn" onclick="switchTab('admin', this)">👑 Админ</button>
+  <button class="tab-btn" onclick="switchTab('frogs', this)">Лягушки</button>
   <button class="tab-btn" onclick="switchTab('inventory', this)">Инвентарь</button>
+  <button class="tab-btn" onclick="switchTab('transfer', this)">Перевод</button>
+  <button class="tab-btn admin-tab" id="admin-tab-btn" onclick="switchTab('admin', this)">👑 Админ</button>
 </div>
 
-<!-- Экран: Админка (Видна только тебе) -->
-<div class="content" id="tab-admin">
-  <h2 style="text-align:center; color: var(--admin); margin-bottom: 20px;">Панель Владельца</h2>
-  <div style="background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--admin); margin-bottom: 15px;">
-    <p style="margin-bottom:15px; text-align:center; font-size:14px;">Выдать звёзды игроку</p>
-    <input type="number" id="admin-id" class="bet-input" placeholder="Введи ID получателя">
-    <input type="number" id="admin-amount" class="bet-input" placeholder="Сумма (сколько начислить)" value="1000">
-    <button class="action-btn admin-btn" onclick="adminGiveStars()">🎁 Выдать звёзды</button>
-    <div class="log" id="admin-log"></div>
-  </div>
-  
-  <button class="action-btn" style="background: #333; color: #fff;" onclick="adminGiveSelf()">Выдать 10 000 ⭐ себе (Тест)</button>
+<!-- ЭКРАН: КЕЙСЫ -->
+<div class="content active" id="tab-cases">
+  <div class="cases-grid" id="cases-grid"></div>
 </div>
 
-<!-- Экран: Инвентарь -->
-<div class="content" id="tab-inventory">
-  <div class="inventory-grid" id="inventory-grid">
-    <div class="inventory-empty">Пока пусто. Выбей звёзды из кейсов!</div>
-  </div>
-</div>
-
-<!-- Экран: Переводы (для всех игроков) -->
-<div class="content" id="tab-transfer">
-  <div class="my-id-box">
-    <div class="label">Твой ID (кинь его другу):</div>
-    <div class="val" id="my-id-text">Загрузка...</div>
-  </div>
-
-  <div style="background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid #333;">
-    <p style="margin-bottom:15px; text-align:center;">Отправить звёзды по ID</p>
-    <input type="number" id="transfer-id" class="bet-input" placeholder="Введи ID получателя">
-    <input type="number" id="transfer-amount" class="bet-input" placeholder="Сумма перевода" value="100">
-    <button class="action-btn" onclick="transferStars()">Отправить</button>
-    <div class="log" id="transfer-log"></div>
-  </div>
-</div>
-
-<!-- Экран: Вывод (для всех игроков) -->
-<div class="content" id="tab-withdraw">
-  <div class="my-id-box">
-    <div class="label">Доступно для вывода:</div>
-    <div class="val" id="withdraw-balance-display">0 ⭐</div>
-  </div>
-
-  <div style="background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid #333;">
-    <p style="margin-bottom:15px; text-align:center;">Заявка на вывод</p>
-    <input type="text" id="withdraw-address" class="bet-input" placeholder="Номер карты, TON или TRC20 кошелек">
-    <input type="number" id="withdraw-amount" class="bet-input" placeholder="Сумма вывода (мин. 100)" value="100">
-    <button class="action-btn" onclick="withdrawStars()">Вывести</button>
-    <div class="log" id="withdraw-log"></div>
-    <div style="font-size:10px; color:#666; text-align:center; margin-top:15px;">* Вывод обрабатывается вручную администратором в течение 24 часов.</div>
-  </div>
-</div>
-
-<!-- Экран: Три яйца -->
-<div class="content active" id="tab-eggs">
-  <p style="text-align:center; margin-bottom:15px;">Выбери одно из трёх яиц</p>
-  <div class="eggs-wrap">
-    <div class="egg" onclick="selectEgg(0)"><div class="frog">🐸</div></div>
-    <div class="egg" onclick="selectEgg(1)"><div class="frog">🐸</div></div>
-    <div class="egg" onclick="selectEgg(2)"><div class="frog">🐸</div></div>
-  </div>
-  <input type="number" id="egg-bet" class="bet-input" placeholder="Ставка (мин. 100)" value="100">
-  <button class="action-btn" id="egg-btn" onclick="playEggs()">Открыть яйцо (x2)</button>
-  <div class="log" id="egg-log"></div>
-</div>
-
-<!-- Экран: Плинко -->
-<div class="content" id="tab-plinko">
-  <div class="plinko-board" id="plinko-board"></div>
-  <input type="number" id="plinko-bet" class="bet-input" placeholder="Ставка (мин. 100)" value="100">
-  <button class="action-btn" id="plinko-btn" onclick="playPlinko()">Бросить шарик</button>
-  <div class="log" id="plinko-log"></div>
-</div>
-
-<!-- Экран: Колесо -->
-<div class="content" id="tab-wheel">
+<!-- ЭКРАН: АПГРЕЙД -->
+<div class="content" id="tab-upgrade">
   <div class="wheel-container">
     <div class="wheel-pointer"></div>
     <div class="wheel-circle" id="wheel-circle">
@@ -215,32 +146,111 @@
       </div>
     </div>
   </div>
+  
   <div class="slider-container">
     <div class="slider-label">
       <span>1%</span>
       <span id="slider-value" style="color:#fff; font-weight:bold;">50%</span>
-      <span>60%</span>
+      <span>75%</span>
     </div>
-    <input type="range" id="chance-slider" min="1" max="60" value="50" oninput="updateChance(this.value)">
+    <input type="range" id="chance-slider" min="1" max="75" value="50" oninput="updateChance(this.value)">
   </div>
-  <input type="number" id="wheel-bet" class="bet-input" placeholder="Ставка (мин. 100)" value="100">
+
+  <div class="upgrade-inputs">
+    <div class="upgrade-input-box" onclick="document.getElementById('upgrade-bet').focus()">
+      <div class="plus">+</div>
+      <div class="label">Ставка</div>
+      <input type="number" id="upgrade-bet" placeholder="100" value="100">
+    </div>
+    <div class="upgrade-input-box" onclick="document.getElementById('upgrade-target').focus()">
+      <div class="plus">+</div>
+      <div class="label">Цель</div>
+      <input type="number" id="upgrade-target" placeholder="0" value="200" readonly>
+    </div>
+  </div>
+
   <button class="action-btn" id="wheel-btn" onclick="playWheel()">Поставить ставку</button>
   <div class="log" id="wheel-log"></div>
 </div>
 
-<!-- Экран: Кейсы -->
-<div class="content" id="tab-cases">
-  <div class="case-selector" id="case-selector"></div>
-  <div class="roulette-window">
-    <div class="roulette-track" id="roulette-track"></div>
+<!-- ЭКРАН: ПЛИНКО -->
+<div class="content" id="tab-plinko">
+  <div class="plinko-board" id="plinko-board"></div>
+  <p style="text-align:center; color:#888; font-size:12px; margin-bottom:10px;">Ставка от 100 до 10000 звёзд</p>
+  <input type="number" id="plinko-bet" class="bet-input" placeholder="Ставка от 100 до 10000" value="100">
+  <button class="action-btn" id="plinko-btn" onclick="playPlinko()">Бросить шарик</button>
+  <div class="log" id="plinko-log"></div>
+</div>
+
+<!-- ЭКРАН: ЛЯГУШКИ -->
+<div class="content" id="tab-frogs">
+  <p style="text-align:center; margin-bottom:15px; font-size:14px;">Введи ставку и выбери одно из трёх яиц</p>
+  <div class="eggs-wrap">
+    <div class="egg" onclick="selectEgg(0)">
+      <div class="frog-face">🐸</div>
+      <div class="frog" style="opacity:1;">🐸</div>
+    </div>
+    <div class="egg" onclick="selectEgg(1)">
+      <div class="frog-face">🐸</div>
+      <div class="frog" style="opacity:1;">🐸</div>
+    </div>
+    <div class="egg" onclick="selectEgg(2)">
+      <div class="frog-face">🐸</div>
+      <div class="frog" style="opacity:1;">🐸</div>
+    </div>
   </div>
-  <button class="action-btn" id="case-btn" onclick="openCase()">Открыть кейс</button>
-  <div class="log" id="case-log"></div>
+  <input type="number" id="egg-bet" class="bet-input" placeholder="Ставка от 100 до 10000" value="100">
+  <button class="action-btn" id="egg-btn" onclick="playEggs()">Открыть яйцо (x2)</button>
+  
+  <div style="background: var(--card); padding: 15px; border-radius: 12px; margin-top: 15px;">
+    <h3 style="margin-bottom: 10px; font-size: 16px;">Об игре</h3>
+    <p style="font-size: 13px; color: #aaa; line-height: 1.4;">В каждом яйце лягушка с призом, который умножает твою ставку. Выбери одно яйцо. После выбора откроются и два остальных, в них лежали настоящие призы.</p>
+  </div>
+  <div class="log" id="egg-log"></div>
+</div>
+
+<!-- ЭКРАН: ИНВЕНТАРЬ -->
+<div class="content" id="tab-inventory">
+  <div class="inventory-grid" id="inventory-grid">
+    <div class="inventory-empty">Пока пусто. Выбей предметы из кейсов!</div>
+  </div>
+</div>
+
+<!-- ЭКРАН: ПЕРЕВОД -->
+<div class="content" id="tab-transfer">
+  <div class="my-id-box">
+    <div class="label">Твой ID (кинь его другу):</div>
+    <div class="val" id="my-id-text">Загрузка...</div>
+  </div>
+  <div style="background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid #333;">
+    <p style="margin-bottom:15px; text-align:center;">Отправить звёзды по ID</p>
+    <input type="number" id="transfer-id" class="bet-input" placeholder="Введи ID получателя">
+    <input type="number" id="transfer-amount" class="bet-input" placeholder="Сумма перевода" value="100">
+    <button class="action-btn" onclick="transferStars()">Отправить</button>
+    <div class="log" id="transfer-log"></div>
+  </div>
+</div>
+
+<!-- ЭКРАН: АДМИНКА -->
+<div class="content" id="tab-admin">
+  <h2 style="text-align:center; color: var(--admin); margin-bottom: 20px;">Панель Владельца</h2>
+  <div style="background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--admin); margin-bottom: 15px;">
+    <p style="margin-bottom:15px; text-align:center; font-size:14px;">Выдать звёзды игроку</p>
+    <input type="number" id="admin-id" class="bet-input" placeholder="Введи ID получателя">
+    <input type="number" id="admin-amount" class="bet-input" placeholder="Сумма (сколько начислить)" value="1000">
+    <button class="action-btn admin-btn" onclick="adminGiveStars()">🎁 Выдать звёзды</button>
+    <div class="log" id="admin-log"></div>
+  </div>
+  <button class="action-btn" style="background: #333; color: #fff;" onclick="adminGiveSelf()">Выдать 10 000 ⭐ себе (Тест)</button>
 </div>
 
 <script>
+  // ==========================================
+  // ТВОЙ ID (Админка только для тебя)
+  // ==========================================
   const OWNER_ID = "7365967040"; 
-const API_URL = 'https://frog-game-hypu.onrender.com';
+  const API_URL = 'https://frog-game-hypu.onrender.com';
+
   const tg = window.Telegram.WebApp;
   tg.expand();
   const user = tg.initDataUnsafe?.user;
@@ -252,36 +262,54 @@ const API_URL = 'https://frog-game-hypu.onrender.com';
     document.getElementById('user-name').textContent = user.first_name || 'Игрок';
     document.getElementById('my-id-text').textContent = myId;
     
-     if (myId === OWNER_ID) {
+    // Показываем Админку ТОЛЬКО владельцу
+    if (myId === OWNER_ID) {
         document.getElementById('admin-tab-btn').style.display = 'block';
     }
-  } else {
-    document.getElementById('my-id-text').textContent = "Открой через Telegram";
   }
 
   let balance = 0; 
   let isPlaying = false;
   let inventory = [];
-  
-  const balanceDisplay = document.getElementById('balance-display');
-  const withdrawBalanceDisplay = document.getElementById('withdraw-balance-display');
-  
-  function updateBalance() { 
-    balanceDisplay.textContent = balance; 
-    withdrawBalanceDisplay.textContent = `${balance} ⭐`;
+  let wheelChance = 50;
+
+  // Загрузка баланса (500 при первом заходе)
+  async function fetchBalance() {
+    if (!user) return;
+    try {
+      const res = await fetch(`${API_URL}/api/balance/${myId}`);
+      const data = await res.json();
+      if (data.balance === 0) {
+        balance = 500;
+        await fetch(`${API_URL}/api/update`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetId: myId, amount: 500 })
+        });
+      } else {
+        balance = data.balance;
+      }
+      updateBalanceUI();
+    } catch (e) {
+      balance = 500;
+      updateBalanceUI();
+    }
   }
+  fetchBalance();
+
+  const balanceDisplay = document.getElementById('balance-display');
+  function updateBalanceUI() { balanceDisplay.textContent = balance; }
   
   function updateInventoryUI() {
     const grid = document.getElementById('inventory-grid');
     if (inventory.length === 0) {
-      grid.innerHTML = '<div class="inventory-empty">Пока пусто. Выбей звёзды из кейсов!</div>';
+      grid.innerHTML = '<div class="inventory-empty">Пока пусто. Выбей предметы из кейсов!</div>';
       return;
     }
-    const sorted = [...inventory].sort((a, b) => b.value - a.value);
+    const sorted = [...inventory].sort((a, b) => a.chance - b.chance);
     grid.innerHTML = sorted.map(item => `
       <div class="inv-item" style="border-color: ${item.color}">
-        <div class="inv-icon">⭐</div>
-        <div class="inv-name">${item.value}</div>
+        <div class="inv-icon">${item.icon}</div>
+        <div class="inv-name">${item.name}</div>
       </div>
     `).join('');
   }
@@ -291,101 +319,222 @@ const API_URL = 'https://frog-game-hypu.onrender.com';
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${tabName}`).classList.add('active');
     btn.classList.add('active');
-    updateBalance();
+    updateBalanceUI();
   }
 
-  function adminGiveStars() {
+  // --- Админка (Выдача звезд) ---
+  async function adminGiveStars() {
     const targetId = document.getElementById('admin-id').value;
     const amount = parseInt(document.getElementById('admin-amount').value);
     const log = document.getElementById('admin-log');
 
     if (!targetId) return log.textContent = "Введи ID получателя!";
-    if (isNaN(amount) || amount <= 0) return log.textContent = "Введи корректную сумму!";
+    if (isNaN(amount) || amount <= 0) return log.textContent = "Введи сумму!";
 
-    log.innerHTML = `✅ Ты выдал <b>${amount} ⭐</b> игроку с ID: ${targetId}`;
-    document.getElementById('admin-id').value = '';
+    log.textContent = "Отправляем на сервер...";
+    try {
+      const response = await fetch(API_URL + '/api/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: targetId, amount: amount })
+      });
+      const data = await response.json();
+      if (data.success) {
+        log.innerHTML = `✅ Успешно выдано <b>${amount} ⭐</b> игроку ${targetId}!`;
+        document.getElementById('admin-id').value = '';
+      }
+    } catch (e) {
+      log.textContent = "Ошибка сервера. Он спит (подожди 30 сек).";
+    }
   }
 
   function adminGiveSelf() {
     balance += 10000;
-    updateBalance();
-    alert("Тебе начислено 10 000 звёзд для теста!");
+    updateBalanceUI();
+    fetch(`${API_URL}/api/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: myId, amount: 10000 })
+    });
+    alert("Тебе начислено 10 000 звёзд!");
   }
 
-  function transferStars() {
+  // --- Переводы (Игроки друг другу) ---
+  async function transferStars() {
     const targetId = document.getElementById('transfer-id').value;
     const amount = parseInt(document.getElementById('transfer-amount').value);
     const log = document.getElementById('transfer-log');
 
     if (!targetId) return log.textContent = "Введи ID получателя!";
-    if (targetId == myId) return log.textContent = "Нельзя перевести самому себе!";
-    if (isNaN(amount) || amount < 10) return log.textContent = "Минимум 10 звёзд!";
-    if (amount > balance) return log.textContent = "Недостаточно звёзд!";
+    if (targetId == myId) return log.textContent = "Нельзя себе!";
+    if (isNaN(amount) || amount < 10) return log.textContent = "Минимум 10!";
+    if (amount > balance) return log.textContent = "Недостаточно!";
 
     balance -= amount;
-    updateBalance();
-    log.innerHTML = `✅ Успешно отправлено <b>${amount} ⭐</b> пользователю: ${targetId}`;
-    document.getElementById('transfer-amount').value = '';
+    updateBalanceUI();
+    log.textContent = "Отправка...";
+    try {
+      await fetch(API_URL + '/api/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: myId, amount: -amount })
+      });
+      await fetch(API_URL + '/api/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: targetId, amount: amount })
+      });
+      log.innerHTML = `✅ Успешно отправлено <b>${amount} ⭐</b>!`;
+      document.getElementById('transfer-amount').value = '';
+    } catch (e) {
+      log.textContent = "Ошибка сервера.";
+    }
   }
 
-  function withdrawStars() {
-    const address = document.getElementById('withdraw-address').value;
-    const amount = parseInt(document.getElementById('withdraw-amount').value);
-    const log = document.getElementById('withdraw-log');
+  // --- Кейсы (NFT предметы) ---
+  const caseItems = [
+    { name: 'Пробный', icon: '🍦', price: 100, color: '#444' },
+    { name: 'Факел', icon: '🔥', price: 200, color: '#8e44ad' },
+    { name: 'Ценитель', icon: '💎', price: 350, color: '#3498db' },
+    { name: 'Охотник', icon: '🚬', price: 500, color: '#8e44ad' },
+    { name: 'Счастливчик', icon: '🏮', price: 1000, color: '#9b59b6' },
+    { name: 'Богач', icon: '💍', price: 1500, color: '#9b59b6' },
+    { name: 'Инвестор', icon: '🦉', price: 2500, color: '#9b59b6' },
+    { name: 'Кепка', icon: '🧢', price: 5000, color: '#c0392b' }
+  ];
 
-    if (!address) return log.textContent = "Введи реквизиты для вывода!";
-    if (isNaN(amount) || amount < 100) return log.textContent = "Минимум для вывода 100 звёзд!";
-    if (amount > balance) return log.textContent = "Недостаточно звёзд на балансе!";
+  const nftItems = [
+    { name: 'Книга', icon: '📖', chance: 40, color: '#888', price: 50 },
+    { name: 'Сердечко', icon: '❤️', chance: 25, color: '#e74c3c', price: 150 },
+    { name: 'Торт', icon: '🍰', chance: 15, color: '#f1c40f', price: 500 },
+    { name: 'Кольцо', icon: '💍', chance: 10, color: '#f39c12', price: 2000 },
+    { name: 'Сига', icon: '🚬', chance: 5, color: '#8e44ad', price: 5000 },
+    { name: 'Пепе', icon: '🐸', chance: 0.001, color: '#2ecc71', price: 20000 }
+  ];
 
-    balance -= amount;
-    updateBalance();
-    log.innerHTML = `✅ Заявка на вывод <b>${amount} ⭐</b> создана!<br><span style="font-size:10px;color:#888">Ожидайте выплату на ${address}</span>`;
-    document.getElementById('withdraw-address').value = '';
+  function initCases() {
+    const grid = document.getElementById('cases-grid');
+    grid.innerHTML = caseItems.map((c, i) => `
+      <div class="case-card case-${i+1}" onclick="openCase(${i})">
+        <div class="icon">${c.icon}</div>
+        <div class="name">${c.name}</div>
+        <div class="price">⭐ ${c.price}</div>
+      </div>
+    `).join('');
   }
 
-  const eggs = document.querySelectorAll('.egg');
-  let selectedEggIndex = null;
-  
-  function selectEgg(index) {
+  async function openCase(index) {
     if (isPlaying) return;
-    selectedEggIndex = index;
-    eggs.forEach((egg, i) => egg.classList.toggle('selected', i === index));
-  }
-
-  function playEggs() {
-    if (isPlaying) return;
-    const bet = parseInt(document.getElementById('egg-bet').value);
-    if (isNaN(bet) || bet < 100) return alert('Мин. ставка 100!');
-    if (bet > balance) return alert('Недостаточно средств!');
-    if (selectedEggIndex === null) return alert('Выбери яйцо!');
+    const currentCase = caseItems[index];
+    if (balance < currentCase.price) return alert('Недостаточно звёзд!');
 
     isPlaying = true;
-    balance -= bet;
-    updateBalance();
-    document.getElementById('egg-log').textContent = 'Играем...';
-    eggs.forEach(e => e.classList.remove('opened', 'lost', 'selected'));
-
-    const winIndex = Math.floor(Math.random() * 3);
+    balance -= currentCase.price;
+    updateBalanceUI();
+    fetch(`${API_URL}/api/update`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: myId, amount: -currentCase.price })
+    });
+    
+    let winItem = nftItems[0];
+    const rand = Math.random() * 100;
+    let cumulative = 0;
+    let bonus = index * 2; 
+    
+    for (let item of nftItems) {
+      let chance = item.chance;
+      if (item.name === 'Пепе') {
+          chance = (index === 7) ? 0.1 : 0; 
+      } else {
+          if (item.price > 500) chance += bonus;
+          if (item.price <= 50) chance -= bonus;
+      }
+      cumulative += chance;
+      if (rand <= cumulative) { winItem = item; break; }
+    }
 
     setTimeout(() => {
-      eggs.forEach((egg, i) => {
-        if (i === winIndex) egg.classList.add('opened');
-        else egg.classList.add('lost');
-      });
-
-      if (selectedEggIndex === winIndex) {
-        const win = bet * 2;
-        balance += win;
-        document.getElementById('egg-log').textContent = `🎉 Победа! +${win} звёзд`;
-      } else {
-        document.getElementById('egg-log').textContent = `😢 Проигрыш. Победное яйцо: #${winIndex + 1}`;
-      }
-      updateBalance();
-      isPlaying = false;
-      selectedEggIndex = null;
+        balance += winItem.price;
+        updateBalanceUI();
+        fetch(`${API_URL}/api/update`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ targetId: myId, amount: winItem.price })
+        });
+        
+        inventory.push(winItem);
+        updateInventoryUI();
+        alert(`Выпало: ${winItem.icon} ${winItem.name} (${winItem.price} ⭐)!`);
+        isPlaying = false;
     }, 1000);
   }
 
+  // --- Апгрейд (Колесо с ползунком) ---
+  function updateChance(value) {
+    wheelChance = parseInt(value);
+    document.getElementById('wheel-chance').textContent = `${wheelChance}%`;
+    document.getElementById('slider-value').textContent = `${wheelChance}%`;
+    const deg = (wheelChance / 100) * 360;
+    document.getElementById('wheel-circle').style.background = `conic-gradient(var(--accent) ${deg}deg, #333 ${deg}deg)`;
+    
+    const bet = parseInt(document.getElementById('upgrade-bet').value) || 100;
+    const target = Math.floor(bet * (100 / wheelChance));
+    document.getElementById('upgrade-target').value = target;
+  }
+
+  async function playWheel() {
+    if (isPlaying) return;
+    const bet = parseInt(document.getElementById('upgrade-bet').value);
+    const target = parseInt(document.getElementById('upgrade-target').value);
+    
+    if (isNaN(bet) || bet < 100) return alert('Мин. ставка 100!');
+    if (bet > 10000) return alert('Макс. ставка 10000!');
+    if (bet > balance) return alert('Недостаточно!');
+
+    isPlaying = true;
+    balance -= bet;
+    updateBalanceUI();
+    fetch(`${API_URL}/api/update`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: myId, amount: -bet })
+    });
+    document.getElementById('wheel-log').textContent = 'Крутим...';
+
+    let win = Math.random() * 100 < wheelChance;
+    const winAmount = win ? target : 0;
+
+    const wheel = document.getElementById('wheel-circle');
+    const deg = (wheelChance / 100) * 360;
+    let targetAngle;
+    if (win) targetAngle = Math.random() * deg; 
+    else targetAngle = deg + Math.random() * (360 - deg);
+
+    const totalRotation = 360 * 5 + (360 - targetAngle); 
+    wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+    setTimeout(() => {
+      if (win) {
+        balance += winAmount;
+        fetch(`${API_URL}/api/update`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ targetId: myId, amount: winAmount })
+        });
+        document.getElementById('wheel-log').textContent = `🎉 Выигрыш: ${winAmount}`;
+      } else {
+        document.getElementById('wheel-log').textContent = `😢 Проигрыш.`;
+      }
+      updateBalanceUI();
+      isPlaying = false;
+      
+      setTimeout(() => {
+        wheel.style.transition = 'none';
+        wheel.style.transform = 'rotate(0deg)';
+        updateChance(wheelChance);
+        setTimeout(() => { wheel.style.transition = 'transform 3s cubic-bezier(0.1, 0.7, 0.1, 1)'; }, 50);
+      }, 1000);
+    }, 3000);
+  }
+
+  // --- Плинко ---
   function initPlinko() {
     const board = document.getElementById('plinko-board');
     board.innerHTML = '';
@@ -400,307 +549,8 @@ const API_URL = 'https://frog-game-hypu.onrender.com';
       board.appendChild(rowDiv);
     }
     const mults = [
-      {v: '20K', c: 'm-jackpot'}, {v: 2.5, c: 'm-green'}, {v: 2, c: 'm-green'}, 
+      {v: 5, c: 'm-yellow'}, {v: 2.5, c: 'm-green'}, {v: 2, c: 'm-green'}, 
       {v: 0.6, c: 'm-orange'}, {v: 0.2, c: 'm-red'}, {v: 0.6, c: 'm-orange'}, 
-      {v: 2, c: 'm-green'}, {v: 2.5, c: 'm-green'}, {v: '20K', c: 'm-jackpot'}
+      {v: 2, c: 'm-green'}, {v: 2.5, c: 'm-green'}, {v: 5, c: 'm-yellow'}
     ];
     const multRow = document.createElement('div');
-    multRow.className = 'plinko-multipliers';
-    mults.forEach(m => {
-      const div = document.createElement('div');
-      div.className = `multiplier ${m.c}`;
-      div.textContent = m.v === '20K' ? '20K' : `x${m.v}`;
-      multRow.appendChild(div);
-    });
-    board.appendChild(multRow);
-  }
-
-  function playPlinko() {
-    if (isPlaying) return;
-    const bet = parseInt(document.getElementById('plinko-bet').value);
-    if (isNaN(bet) || bet < 100) return alert('Мин. ставка 100!');
-    if (bet > balance) return alert('Недостаточно средств!');
-
-    isPlaying = true;
-    balance -= bet;
-    updateBalance();
-    
-    const board = document.getElementById('plinko-board');
-    const ball = document.createElement('div');
-    ball.className = 'falling-ball';
-    board.appendChild(ball);
-
-    const rand = Math.random() * 100;
-    let winIndex, winMult, winAmount;
-    
-    if (rand < 2) {
-      winIndex = Math.random() < 0.5 ? 0 : 8;
-      winMult = 200;
-      winAmount = 20000;
-    } else {
-      const mults = [2.5, 2, 0.6, 0.2, 0.6, 2, 2.5];
-      const randIdx = Math.floor(Math.random() * mults.length);
-      winIndex = randIdx + 1;
-      winMult = mults[randIdx];
-      winAmount = Math.floor(bet * winMult);
-    }
-    
-    let currentTop = 10;
-    let currentLeft = 50; 
-    const steps = 8;
-    let step = 0;
-    
-    const interval = setInterval(() => {
-      step++;
-      currentTop += 30;
-      const targetLeft = (winIndex * 11) + 5; 
-      currentLeft = currentLeft + (targetLeft - currentLeft) * 0.2 + (Math.random() * 10 - 5);
-      
-      ball.style.top = currentTop + 'px';
-      ball.style.left = `${currentLeft}%`;
-
-      if (step >= steps) {
-        clearInterval(interval);
-        ball.remove();
-        
-        balance += winAmount;
-        updateBalance();
-        
-        if (winIndex === 0 || winIndex === 8) {
-           document.getElementById('plinko-log').innerHTML = `🔥 <b style="color:#f1c40f">ДЖЕКПОТ! +${winAmount} звёзд!</b>`;
-        } else {
-           document.getElementById('plinko-log').textContent = `Шарик упал на x${winMult}. Выигрыш: ${winAmount}`;
-        }
-        isPlaying = false;
-      }
-    }, 100);
-  }
-
-  let wheelChance = 50;
-  
-  function updateChance(value) {
-    wheelChance = parseInt(value);
-    document.getElementById('wheel-chance').textContent = `${wheelChance}%`;
-    document.getElementById('slider-value').textContent = `${wheelChance}%`;
-    const deg = (wheelChance / 100) * 360;
-    document.getElementById('wheel-circle').style.background = `conic-gradient(var(--accent) ${deg}deg, #333 ${deg}deg)`;
-  }
-
-  function playWheel() {
-    if (isPlaying) return;
-    const bet = parseInt(document.getElementById('wheel-bet').value);
-    if (isNaN(bet) || bet < 100) return alert('Мин. ставка 100!');
-    if (bet > balance) return alert('Недостаточно средств!');
-
-    isPlaying = true;
-    balance -= bet;
-    updateBalance();
-    document.getElementById('wheel-log').textContent = 'Крутим...';
-
-    let isJackpot = false;
-    let win = false;
-    
-    if (wheelChance === 1) {
-        win = Math.random() * 100 < 1;
-        isJackpot = win;
-    } else {
-        const jackpotRoll = Math.random() * 100 < 5;
-        win = Math.random() * 100 < wheelChance;
-        if (win && jackpotRoll) isJackpot = true;
-    }
-
-    const multiplier = win ? (isJackpot ? 200 : (100 / wheelChance)) : 0;
-    const winAmount = win ? (isJackpot ? 20000 : Math.floor(bet * multiplier)) : 0;
-
-    const wheel = document.getElementById('wheel-circle');
-    const deg = (wheelChance / 100) * 360;
-    
-    let targetAngle;
-    if (win) {
-      targetAngle = Math.random() * deg; 
-    } else {
-      targetAngle = deg + Math.random() * (360 - deg);
-    }
-
-    const totalRotation = 360 * 5 + (360 - targetAngle); 
-    wheel.style.transform = `rotate(${totalRotation}deg)`;
-
-    setTimeout(() => {
-      if (win) {
-        balance += winAmount;
-        if (isJackpot) {
-            document.getElementById('wheel-log').innerHTML = `🔥 <b style="color:#f1c40f">ДЖЕКПОТ! +20000 звёзд!</b>`;
-        } else {
-            document.getElementById('wheel-log').textContent = `🎉 Победа! Выигрыш: ${winAmount} (x${multiplier.toFixed(1)})`;
-        }
-      } else {
-        document.getElementById('wheel-log').textContent = `😢 Проигрыш.`;
-      }
-      updateBalance();
-      isPlaying = false;
-      
-      setTimeout(() => {
-        wheel.style.transition = 'none';
-        wheel.style.transform = 'rotate(0deg)';
-        updateChance(wheelChance);
-        setTimeout(() => { wheel.style.transition = 'transform 3s cubic-bezier(0.1, 0.7, 0.1, 1)'; }, 50);
-      }, 1000);
-      
-    }, 3000);
-  }
-
-  const starItems = [
-    { value: 1, name: '1', chance: 40, color: '#888' },
-    { value: 100, name: '100', chance: 25, color: '#cd7f32' },
-    { value: 500, name: '500', chance: 15, color: '#c0c0c0' },
-    { value: 2500, name: '2500', chance: 10, color: '#f1c40f' },
-    { value: 5000, name: '5000', chance: 6, color: '#00bcd4' },
-    { value: 10000, name: '10000', chance: 3, color: '#007aff' },
-    { value: 20000, name: '20000', chance: 0.1, color: '#ff3b30' }
-  ];
-
-  const cases = [
-    { price: 100, name: 'Старт' },
-    { price: 500, name: 'Новичок' },
-    { price: 1000, name: 'Профи' },
-    { price: 2500, name: 'Элита' },
-    { price: 5000, name: 'Мастер' },
-    { price: 10000, name: 'Богач' }
-  ];
-
-  let selectedCaseIndex = 0;
-  let isSpinning = false;
-
-  function initCases() {
-    const selector = document.getElementById('case-selector');
-    selector.innerHTML = cases.map((c, i) => `
-      <div class="case-btn ${i === 0 ? 'active' : ''}" onclick="selectCase(${i})">
-        <div class="price">${c.price} ⭐</div>
-      </div>
-    `).join('');
-    updateCaseButton();
-  }
-
-  function selectCase(index) {
-    if (isSpinning) return;
-    selectedCaseIndex = index;
-    document.querySelectorAll('.case-btn').forEach((btn, i) => {
-      btn.classList.toggle('active', i === index);
-    });
-    updateCaseButton();
-  }
-
-  function updateCaseButton() {
-    const btn = document.getElementById('case-btn');
-    btn.textContent = `Открыть кейс за ${cases[selectedCaseIndex].price} ⭐`;
-  }
-
-  function generateRoulette(winItem) {
-    const track = document.getElementById('roulette-track');
-    track.innerHTML = '';
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(0)';
-
-    const totalItems = 50;
-    const winPosition = 40;
-
-    for (let i = 0; i < totalItems; i++) {
-      let item;
-      if (i === winPosition) {
-        item = winItem;
-      } else {
-        const rand = Math.random() * 100;
-        let cumulative = 0;
-        for (let it of starItems) {
-          cumulative += it.chance;
-          if (rand <= cumulative) { item = it; break; }
-        }
-      }
-      
-      const div = document.createElement('div');
-      let rareClass = '';
-      if (item.value >= 20000) rareClass = 'legend';
-      else if (item.value >= 5000) rareClass = 'epic';
-      else if (item.value >= 500) rareClass = 'rare';
-      
-      div.className = `roulette-item ${rareClass}`;
-      div.innerHTML = `<div class="icon">⭐</div><div class="name" style="color:${item.color}">${item.name}</div>`;
-      track.appendChild(div);
-    }
-  }
-
-  function openCase() {
-    if (isSpinning) return;
-    const currentCase = cases[selectedCaseIndex];
-    if (balance < currentCase.price) return alert('Недостаточно звёзд!');
-
-    isSpinning = true;
-    balance -= currentCase.price;
-    updateBalance();
-    
-    document.getElementById('case-btn').disabled = true;
-    document.getElementById('case-log').textContent = 'Открываем...';
-
-    let winItem = starItems[0];
-    const rand = Math.random() * 100;
-    
-    let cumulative = 0;
-    let bonus = selectedCaseIndex * 5; 
-    
-    for (let item of starItems) {
-      let chance = item.chance;
-      
-      if (item.value === 20000) {
-          chance = (selectedCaseIndex === 5) ? 1 : 0;
-      } else {
-          if (item.value > 500) chance += bonus;
-          if (item.value <= 100) chance -= bonus;
-      }
-      
-      cumulative += chance;
-      if (rand <= cumulative) { winItem = item; break; }
-    }
-
-    generateRoulette(winItem);
-
-    setTimeout(() => {
-      const track = document.getElementById('roulette-track');
-      const itemWidth = 110;
-      const centerOffset = (track.parentElement.offsetWidth / 2) - 50;
-      const targetPosition = -(40 * itemWidth) + centerOffset;
-
-      track.style.transition = 'transform 4s cubic-bezier(0.15, 0.85, 0.15, 1)';
-      track.style.transform = `translateX(${targetPosition}px)`;
-
-      setTimeout(() => {
-        balance += winItem.value;
-        inventory.push(winItem);
-        
-        updateBalance();
-        updateInventoryUI();
-        
-        if (winItem.value === 20000) {
-            document.getElementById('case-log').innerHTML = `🔥 <b style="color:#ff3b30">ДЖЕКПОТ 20000!</b>`;
-        } else {
-            document.getElementById('case-log').innerHTML = `🎉 Выпало: <b style="color:${winItem.color}">${winItem.name} звёзд</b>!`;
-        }
-        document.getElementById('case-btn').disabled = false;
-        isSpinning = false;
-        
-        setTimeout(() => {
-          track.style.transition = 'none';
-          track.style.transform = 'translateX(0)';
-        }, 500);
-        
-      }, 4000);
-    }, 50);
-  }
-
-  updateBalance();
-  updateInventoryUI();
-  initPlinko();
-  updateChance(50);
-  initCases();
-</script>
-</body>
-</html>
