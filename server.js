@@ -8,6 +8,7 @@ app.use(express.json());
 
 let users = {};
 
+// Загружаем данные при старте
 if (fs.existsSync('./db.json')) {
   users = JSON.parse(fs.readFileSync('./db.json'));
 }
