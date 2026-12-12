@@ -1,49 +1,33 @@
-const http = require('http');
-const url = require('url');
+const express = require('express');
+const cors = require('cors');
+const fs = require('fs');
+const app = express();
 
-let users = {}; 
+app.use(cors());
+app.use(express.json());
 
-const server = http.createServer((req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+let users = {};
 
-  if (req.method === 'OPTIONS') {
-    res.writeHead(200);
-    res.end();
-    return;
-  }
+if (fs.existsSync('./db.json')) {
+  users = JSON.parse(fs.readFileSync('./db.json'));
+}
 
-  const parsedUrl = url.parse(req.url, true);
-  const path = parsedUrl.pathname;
+function saveDb() {
+  fs.writeFileSync('./db.json', JSON.stringify(users, null, 2));
+}
 
-  if (path.startsWith('/api/balance/')) {
-    const id = path.split('/').pop();
-    if (!users[id]) users[id] = 0;
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ balance: users[id] }));
-  } 
-  else if (path === '/api/update' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk.toString(); });
-    req.on('end', () => {
-      try {
-        const { targetId, amount } = JSON.parse(body);
-        if (!users[targetId]) users[targetId] = 0;
-        users[targetId] += amount;
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: true, newBalance: users[targetId] }));
-      } catch (e) {
-        res.writeHead(400);
-        res.end('Bad Request');
-      }
-    });
-  } else {
-    res.writeHead(404);
-    res.end();
-  }
+app.get('/api/balance/:id', (req, res) => {
+  const id = req.params.id;
+  if (!users[id]) users[id] = 0;
+  res.json({ balance: users[id] });
 });
 
-server.listen(process.env.PORT || 3000, () => {
-  console.log('Сервер запущен на порту ' + (process.env.PORT || 3000));
+app.post('/api/update', (req, res) => {
+  const { targetId, amount } = req.body;
+  if (!users[targetId]) users[targetId] = 0;
+  users[targetId] += amount;
+  saveDb();
+  res.json({ success: true, newBalance: users[targetId] });
 });
+
+app.listen(process.env.PORT || 3000, () => console.log('Сервер запущен'));
